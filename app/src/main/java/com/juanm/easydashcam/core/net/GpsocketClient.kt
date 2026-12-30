@@ -4,6 +4,7 @@ import com.juanm.easydashcam.core.DebugLogger
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.nio.ByteBuffer
@@ -184,44 +185,69 @@ class GpsocketClient(private val host: String = CAMERA_HOST, private val port: I
         private set
 
     suspend fun connect(host: String? = null) {
+        connectTo(host ?: this.host)
+    }
+
+    /** Keep the gateway failure visible if the fallback fails too. Return the host for RTSP. */
+    internal suspend fun connectTo(primary: String, fallback: String? = null): String? {
         stateMutex.withLock {
             if (_state.replayCache.firstOrNull() is State.Connecting ||
                 _state.replayCache.firstOrNull() is State.Connected
             ) {
-                return
+                return null
             }
             _state.emit(State.Connecting)
         }
-        val target = host ?: this.host
-        try {
-            withContext(Dispatchers.IO) {
-                val s = Socket()
-                s.tcpNoDelay = true
-                // The camera's status blob arrives ~1/s; if nothing arrives for
-                // 15 s the link is dead (a dropped hotspot never sends FIN).
-                s.soTimeout = 15_000
-                s.connect(InetSocketAddress(target, port), 5000)
-                socket = s
-                input = BufferedInputStream(s.getInputStream(), 65536)
-                output = BufferedOutputStream(s.getOutputStream(), 8192)
+        return tryHosts(listOfNotNull(primary, fallback).distinct())
+    }
 
-                startReadLoop(++socketGen)
-                runInitSequence()
+    private suspend fun tryHosts(targets: List<String>): String? {
+        val failures = linkedMapOf<String, Throwable>()
+        for (target in targets) {
+            try {
+                openSession(target)
+                startHeartbeat()
+                stateMutex.withLock { _state.emit(State.Connected) }
+                return target
+            } catch (ce: kotlinx.coroutines.CancellationException) {
+                socketGen++
+                closeQuietly()
+                stateMutex.withLock { _state.emit(State.Disconnected) }
+                throw ce
+            } catch (t: Throwable) {
+                socketGen++
+                closeQuietly()
+                failures[target] = t
             }
-            startHeartbeat()
-            stateMutex.withLock { _state.emit(State.Connected) }
-        } catch (ce: kotlinx.coroutines.CancellationException) {
-            // Without this the state stays Connecting forever and every later
-            // connect() early-returns.
-            socketGen++
-            closeQuietly()
-            stateMutex.withLock { _state.emit(State.Disconnected) }
-            throw ce
-        } catch (t: Throwable) {
-            socketGen++
-            closeQuietly()
-            stateMutex.withLock { _state.emit(State.Error(t)) }
         }
+        val error = connectionError(failures)
+        stateMutex.withLock { _state.emit(State.Error(error)) }
+        return null
+    }
+
+    internal fun connectionError(failures: Map<String, Throwable>): Throwable {
+        if (failures.size == 1) return failures.values.single()
+        val message = failures.entries.joinToString("\n") { (target, error) ->
+            // Android prefixes the errno with both socket addresses and a timeout.
+            val reason = error.message?.substringAfterLast("failed: ") ?: error.javaClass.simpleName
+            "$target:$port — $reason"
+        }
+        return IOException(message, failures.values.first()).apply { addSuppressed(failures.values.last()) }
+    }
+
+    private suspend fun openSession(target: String) = withContext(Dispatchers.IO) {
+        val s = Socket()
+        socket = s
+        s.tcpNoDelay = true
+        // The camera's status blob arrives ~1/s; if nothing arrives for
+        // 15 s the link is dead (a dropped hotspot never sends FIN).
+        s.soTimeout = 15_000
+        s.connect(InetSocketAddress(target, port), 5000)
+        input = BufferedInputStream(s.getInputStream(), 65536)
+        output = BufferedOutputStream(s.getOutputStream(), 8192)
+
+        startReadLoop(++socketGen)
+        runInitSequence()
     }
 
     fun disconnect() {

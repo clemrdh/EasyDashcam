@@ -138,15 +138,7 @@ class CameraSession(context: Context) {
         // On the camera hotspot the DHCP gateway IS the camera — try it
         // first, then the address this firmware family is known to use.
         val gateway = binder.bindToWifi() ?: return false
-        for (host in listOf(gateway, GpsocketClient.CAMERA_HOST).distinct()) {
-            client.connect(host)
-            if (client.state.replayCache.firstOrNull()
-                    is GpsocketClient.State.Connected
-            ) {
-                _cameraHost.value = host
-                break
-            }
-        }
+        client.connectTo(gateway, GpsocketClient.CAMERA_HOST)?.let { _cameraHost.value = it }
         // A failed attempt surfaces as State.Error through the normal flow.
         return true
     }

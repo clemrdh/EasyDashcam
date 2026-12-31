@@ -1,0 +1,3 @@
+src/test/resources/*.idr binary
+src/test/resources/*.ts binary
+src/test/resources/*.sdp -text whitespace=cr-at-eol

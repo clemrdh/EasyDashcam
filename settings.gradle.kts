@@ -14,3 +14,8 @@ dependencyResolutionManagement {
 }
 rootProject.name = "EasyDashcam"
 include(":app")
+
+// The Goke camera uses a separate protocol and needs locally built JNI libraries.
+if (providers.gradleProperty("goke").isPresent) {
+    include(":goke")
+}

@@ -107,6 +107,8 @@ Another unit reporting the same identifier and firmware is expected to work if i
 
 ### Other cameras
 
+An optional [Goke GK7206 module](goke/README.md) supports a separate HiSNET camera family at `192.168.0.1`. Its documentation includes the tested firmware, feature status and build steps. The default app continues to use GPSOCKET.
+
 We want to add support for more cameras where possible. A camera that works with Viidure, has a Wi-Fi network named like `wifi-camera_xxxxxxxx`, and uses `192.168.100.1` is a candidate for testing—not confirmed compatible. The app currently targets the GPSOCKET and RTSP behavior described here; using Viidure alone is not enough.
 
 Please [open a compatibility report](https://github.com/juanmespina/EasyDashcam/issues/new?template=camera-compatibility.yml) whether your camera works or fails. Include its retail model if known, the identifier and firmware shown in Settings > Version, and which features you tested.

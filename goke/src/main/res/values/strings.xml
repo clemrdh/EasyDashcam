@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Easy Dashcam Goke 6</string>
+    <string name="nav_live">Direct</string>
+    <string name="nav_files">Fichiers</string>
+    <string name="nav_settings">Réglages</string>
+    <string name="nav_debug">Journal de débogage</string>
+    <string name="open_wifi_settings">Ouvrir les réglages Wi-Fi</string>
+    <string name="nav_sd">Galerie</string>
+    <string name="sd_wifi">Choisis le Wi-Fi de la caméra et accepte de rester connecté sans Internet. La caméra doit être à l’adresse 192.168.0.1.</string>
+    <string name="sd_http">La caméra a répondu avec le code HTTP %1$d.</string>
+    <string name="sd_large">La liste de ce dossier est trop volumineuse.</string>
+    <string name="sd_list_error">Impossible de lire ce dossier. Vérifie le Wi-Fi et rouvre la carte.</string>
+    <string name="sd_copy_error">Échec de la copie. Vérifie l’espace libre et le Wi-Fi, puis essaie un fichier plus ancien.</string>
+    <string name="sd_denied">Android a refusé l’accès au réseau ou au stockage local.</string>
+    <string name="sd_refresh">Actualiser</string>
+    <string name="sd_progress">Copie de %1$s · %2$.1f Mo</string>
+    <string name="sd_saved">Copie enregistrée dans Téléchargements/EasyDashcam</string>
+    <string name="sd_private">Copie enregistrée dans l’espace privé de l’application</string>
+    <string name="sd_no_player">Aucun lecteur compatible installé.</string>
+    <string name="sd_size">%1$.1f Mo</string>
+    <string name="hisnet_title">Réglages de la caméra</string>
+    <string name="hisnet_unknown">Aucun modèle, produit ou firmware reconnu dans la réponse.</string>
+    <string name="hisnet_unavailable">Aucune réponse exploitable de 192.168.0.1. Vérifie le Wi-Fi de la caméra.</string>
+    <string name="hisnet_model">Modèle · %1$s</string>
+    <string name="hisnet_product">Produit · %1$s</string>
+    <string name="hisnet_firmware">Firmware · %1$s</string>
+    <string name="hisnet_hw">Matériel · %1$s</string>
+    <string name="hisnet_audio">Micro (AUDIO) · %1$s</string>
+    <string name="hisnet_values">Options annoncées · %1$s</string>
+    <string name="hisnet_soc">SoC / SP · %1$s</string>
+    <string name="goke_feed">Caméra en direct</string>
+    <string name="goke_stop">Fermer le direct</string>
+    <string name="goke_watch">Voir le direct</string>
+    <string name="goke_idle">Connecte-toi au Wi-Fi de la caméra et ferme les autres applis de dashcam avant de lancer le direct.</string>
+    <string name="goke_wait">Recherche du canal et attente de la première image…</string>
+    <string name="goke_playing">Direct  ·  Réglages d’enregistrement inchangés</string>
+    <string name="goke_missing">Impossible de démarrer le lecteur logiciel sur ce téléphone.</string>
+    <string name="goke_failed">Direct indisponible. Le diagnostic ci-dessous indique la dernière étape atteinte.</string>
+    <string name="goke_local">L’application lit les informations de la caméra sur son Wi-Fi local. Ouvrir cet écran ne modifie aucun réglage. Le direct fonctionne indépendamment.</string>
+</resources>
